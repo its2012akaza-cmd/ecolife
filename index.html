@@ -1,1 +1,1994 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>EcoLife — Ekologiya va chiqindilarni qayta ishlash</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        forest: {
+                            950: '#071710',
+                            900: '#1B4332',
+                            800: '#2D6A4F',
+                            700: '#40916C',
+                            500: '#52B788',
+                            400: '#74C69D',
+                            200: '#B7E4C7',
+                            100: '#D8F3DC',
+                            50: '#F1FAEE',
+                        },
+                        earth: {
+                            50: '#F8F9FA',
+                            100: '#F1F3F5',
+                            200: '#E9ECEF',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar & Mobile Overflow Protection */
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        /* Custom Range Slider Touch Friendly */
+        input[type="range"] {
+            -webkit-appearance: none;
+            height: 10px;
+            border-radius: 999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #2D6A4F;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            cursor: pointer;
+        }
+        .dark input[type="range"]::-webkit-slider-thumb {
+            background: #52B788;
+            border-color: #0f172a;
+        }
+    </style>
+</head>
+<body class="bg-earth-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-forest-500 selection:text-white transition-colors duration-300">
+
+    <!-- ==================== 0. AUTH / ONBOARDING MODAL (ISM, FAMILIYA, EMAIL) ==================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-md overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-forest-100 dark:border-slate-800 rounded-3xl max-w-md w-full p-5 sm:p-8 shadow-2xl relative my-auto transition-colors">
+            <!-- Top Controls inside Auth Modal: Language & Theme -->
+            <div class="flex items-center justify-between gap-2 mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <!-- Language Switcher -->
+                <div class="inline-flex p-1 rounded-xl bg-earth-100 dark:bg-slate-800 text-xs font-bold">
+                    <button type="button" onclick="setLanguage('uz')" class="lang-btn-auth px-2.5 py-1.5 rounded-lg transition-all" data-lang="uz">O'Z</button>
+                    <button type="button" onclick="setLanguage('ru')" class="lang-btn-auth px-2.5 py-1.5 rounded-lg transition-all" data-lang="ru">РУ</button>
+                    <button type="button" onclick="setLanguage('en')" class="lang-btn-auth px-2.5 py-1.5 rounded-lg transition-all" data-lang="en">EN</button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Dark Mode Toggle -->
+                    <button type="button" onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-earth-100 dark:bg-slate-800 hover:bg-forest-100 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-amber-300 transition-colors" aria-label="Kun/Tun rejimi">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    </button>
+                    <!-- Close button (visible if user already logged in & editing profile) -->
+                    <button type="button" id="close-auth-btn" onclick="closeAuthModal()" class="hidden w-10 h-10 rounded-xl bg-earth-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-900/40 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Logo & Welcome Text -->
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-forest-900 to-forest-500 flex items-center justify-center text-white shadow-lg shadow-forest-900/20 mx-auto mb-3">
+                    <i data-lucide="leaf" class="w-7 h-7"></i>
+                </div>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-forest-950 dark:text-white" data-i18n="auth_title">EcoLife'ga xush kelibsiz!</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5" data-i18n="auth_subtitle">
+                    Shaxsiy eko-kabinetingizni ochish va EcoCoin yig'ish uchun ma'lumotlaringizni kiriting
+                </p>
+            </div>
+
+            <!-- Auth Form -->
+            <form id="auth-form" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5" data-i18n="auth_fname_label">Ism *</label>
+                        <div class="relative">
+                            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="auth-fname" required minlength="2" data-i18n-placeholder="auth_fname_ph" placeholder="Ismingiz"
+                                class="w-full pl-10 pr-3.5 py-3 rounded-xl bg-earth-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-forest-500 focus:bg-white dark:focus:bg-slate-800 outline-none text-sm min-h-[44px]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5" data-i18n="auth_lname_label">Familiya *</label>
+                        <div class="relative">
+                            <i data-lucide="user-check" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="auth-lname" required minlength="2" data-i18n-placeholder="auth_lname_ph" placeholder="Familiyangiz"
+                                class="w-full pl-10 pr-3.5 py-3 rounded-xl bg-earth-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-forest-500 focus:bg-white dark:focus:bg-slate-800 outline-none text-sm min-h-[44px]">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5" data-i18n="auth_email_label">Elektron pochta (Email) *</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="email" id="auth-email" required placeholder="example@mail.uz"
+                            class="w-full pl-10 pr-3.5 py-3 rounded-xl bg-earth-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-forest-500 focus:bg-white dark:focus:bg-slate-800 outline-none text-sm min-h-[44px]">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-forest-900 hover:bg-forest-800 dark:bg-forest-500 dark:hover:bg-forest-400 text-white dark:text-forest-950 font-bold text-sm shadow-lg shadow-forest-900/20 transition-all flex items-center justify-center gap-2 min-h-[48px]">
+                    <span data-i18n="auth_submit_btn">Kirish va Boshlash</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <div class="mt-4 text-center">
+                <button type="button" onclick="continueAsGuest()" class="text-xs font-semibold text-slate-500 hover:text-forest-700 dark:text-slate-400 dark:hover:text-forest-400 underline py-2" data-i18n="auth_guest_btn">
+                    Mehmon sifatida davom etish
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 1. NAVIGATION BAR ==================== -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-forest-100 dark:border-slate-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 sm:h-20 gap-2">
+                <!-- Logo -->
+                <a href="#asosiy" class="flex items-center gap-2.5 group shrink-0">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-forest-900 to-forest-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 text-forest-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-forest-900 dark:text-white">Eco<span class="text-forest-500">Life</span></span>
+                        <span class="hidden sm:block text-[11px] font-medium text-slate-500 dark:text-slate-400 -mt-1" data-i18n="brand_tagline">Chiqindisiz kelajak</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Links -->
+                <nav class="hidden xl:flex items-center gap-6">
+                    <a href="#asosiy" class="text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-forest-700 dark:hover:text-forest-400 transition-colors" data-i18n="nav_home">Asosiy</a>
+                    <a href="#saralash" class="text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-forest-700 dark:hover:text-forest-400 transition-colors" data-i18n="nav_sorting">Saralash</a>
+                    <a href="#kalkulyator" class="text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-forest-700 dark:hover:text-forest-400 transition-colors" data-i18n="nav_calc">Kalkulyator</a>
+                    <a href="#punktlar" class="text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-forest-700 dark:hover:text-forest-400 transition-colors" data-i18n="nav_points">Punktlar</a>
+                    <a href="#loyihalar" class="text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-forest-700 dark:hover:text-forest-400 transition-colors" data-i18n="nav_projects">Chellenj</a>
+                </nav>
+
+                <!-- Right Controls: Language, Theme, EcoCoins, User Profile -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5">
+                    <!-- Language Switcher (Compact on mobile, full on sm+) -->
+                    <div class="inline-flex p-0.5 sm:p-1 rounded-xl bg-earth-100 dark:bg-slate-800 text-[11px] sm:text-xs font-bold border border-slate-200/70 dark:border-slate-700">
+                        <button type="button" onclick="setLanguage('uz')" class="lang-btn px-2 sm:px-2.5 py-1.5 rounded-lg transition-all min-h-[34px]" data-lang="uz">O'Z</button>
+                        <button type="button" onclick="setLanguage('ru')" class="lang-btn px-2 sm:px-2.5 py-1.5 rounded-lg transition-all min-h-[34px]" data-lang="ru">РУ</button>
+                        <button type="button" onclick="setLanguage('en')" class="lang-btn px-2 sm:px-2.5 py-1.5 rounded-lg transition-all min-h-[34px]" data-lang="en">EN</button>
+                    </div>
+
+                    <!-- Light / Dark Theme Toggle -->
+                    <button type="button" onclick="toggleTheme()" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-earth-100 dark:bg-slate-800 hover:bg-forest-100 dark:hover:bg-slate-700 border border-slate-200/70 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-amber-300 transition-colors shrink-0" aria-label="Kun va Tun rejimi">
+                        <i data-lucide="moon" class="w-4 h-4 sm:w-5 sm:h-5 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block"></i>
+                    </button>
+
+                    <!-- Eco-Coins Badge (Hidden on tiny screens, shown sm+) -->
+                    <div class="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-forest-50 dark:bg-forest-900/40 border border-forest-200 dark:border-forest-800 text-forest-900 dark:text-forest-200 text-xs font-bold">
+                        <i data-lucide="coins" class="w-4 h-4 text-amber-500"></i>
+                        <span id="nav-eco-coins">0</span>
+                    </div>
+
+                    <!-- User Profile Pill (Desktop & Tablet) -->
+                    <button type="button" onclick="openAuthModal(true)" class="hidden sm:flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl bg-forest-900 hover:bg-forest-800 dark:bg-slate-800 dark:hover:bg-slate-700 border border-transparent dark:border-slate-700 text-white transition-all text-left max-w-[190px]">
+                        <div id="nav-user-initials" class="w-8 h-8 rounded-lg bg-forest-500 text-forest-950 font-display font-extrabold text-xs flex items-center justify-center shrink-0">
+                            EL
+                        </div>
+                        <div class="overflow-hidden">
+                            <span id="nav-user-name" class="block text-xs font-bold truncate">Mehmon</span>
+                            <span id="nav-user-email" class="block text-[10px] text-forest-200 dark:text-slate-400 truncate">Kirish / Tahrirlash</span>
+                        </div>
+                    </button>
+
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="xl:hidden w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-earth-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center focus:outline-none shrink-0" aria-label="Menyu">
+                        <i data-lucide="menu" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Drawer -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-white dark:bg-slate-900 border-b border-forest-100 dark:border-slate-800 px-4 pt-3 pb-6 space-y-2 shadow-2xl">
+            <!-- Mobile User Profile Card -->
+            <div onclick="openAuthModal(true)" class="mobile-link cursor-pointer flex items-center justify-between p-3.5 rounded-2xl bg-forest-50 dark:bg-slate-800 border border-forest-200 dark:border-slate-700 mb-3">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <div id="mob-user-initials" class="w-10 h-10 rounded-xl bg-forest-700 text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+                        EL
+                    </div>
+                    <div class="overflow-hidden">
+                        <div id="mob-user-name" class="font-bold text-sm text-forest-950 dark:text-white truncate">Mehmon foydalanuvchi</div>
+                        <div id="mob-user-email" class="text-xs text-slate-500 dark:text-slate-400 truncate">Profilni tahrirlash</div>
+                    </div>
+                </div>
+                <i data-lucide="edit-3" class="w-4 h-4 text-forest-700 dark:text-forest-400 shrink-0"></i>
+            </div>
+
+            <a href="#asosiy" class="mobile-link flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold text-slate-800 dark:text-slate-200 hover:bg-forest-50 dark:hover:bg-slate-800" data-i18n="nav_home">Asosiy</a>
+            <a href="#saralash" class="mobile-link flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold text-slate-800 dark:text-slate-200 hover:bg-forest-50 dark:hover:bg-slate-800" data-i18n="nav_sorting">Saralash Qo'llanmasi</a>
+            <a href="#kalkulyator" class="mobile-link flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold text-slate-800 dark:text-slate-200 hover:bg-forest-50 dark:hover:bg-slate-800" data-i18n="nav_calc">Eko-Kalkulyator</a>
+            <a href="#punktlar" class="mobile-link flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold text-slate-800 dark:text-slate-200 hover:bg-forest-50 dark:hover:bg-slate-800" data-i18n="nav_points">Qabul Punktlari</a>
+            <a href="#loyihalar" class="mobile-link flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold text-slate-800 dark:text-slate-200 hover:bg-forest-50 dark:hover:bg-slate-800" data-i18n="nav_projects">Loyihalar & Chellenj</a>
+
+            <div class="pt-3 mt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between px-2">
+                <div class="flex items-center gap-2 text-sm font-bold text-forest-900 dark:text-forest-300">
+                    <i data-lucide="coins" class="w-5 h-5 text-amber-500"></i>
+                    <span><span data-i18n="balance_label">Balans</span>: <span id="mobile-eco-coins">0</span> EcoCoin</span>
+                </div>
+                <button type="button" onclick="logoutUser()" class="text-xs font-bold text-rose-600 dark:text-rose-400 px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-950/50" data-i18n="logout_btn">
+                    Chiqish
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section id="asosiy" class="relative overflow-hidden bg-gradient-to-b from-forest-50 via-white to-earth-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950 pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-28 transition-colors">
+        <div class="absolute top-0 right-0 -translate-y-12 translate-x-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-forest-200/40 dark:bg-forest-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 translate-y-1/3 -translate-x-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-forest-400/20 dark:bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <!-- Left Content -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <!-- Personalized Greeting Badge -->
+                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-forest-100/90 dark:bg-forest-900/50 border border-forest-200 dark:border-forest-800 text-forest-900 dark:text-forest-200 text-xs sm:text-sm font-semibold mb-5 max-w-full">
+                        <span class="w-2 h-2 rounded-full bg-forest-500 animate-ping shrink-0"></span>
+                        <span id="hero-greeting" class="truncate">Salom! O'zbekistonning yashil kelajagi uchun birlashamiz</span>
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl text-forest-950 dark:text-white leading-[1.15] tracking-tight mb-5" data-i18n="hero_title">
+                        Tabiatni birga asraylik — chiqindisiz kelajak sari!
+                    </h1>
+
+                    <p class="text-sm sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8" data-i18n="hero_desc">
+                        Chiqindilarni to‘g‘ri saralash va qayta ishlash orqali O‘zbekiston tabiati, suvi va havosini asrab qolishimiz mumkin. Har bir kichik qadam katta o‘zgarishlarga sabab bo‘ladi.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3.5">
+                        <a href="#saralash" class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-forest-900 hover:bg-forest-800 dark:bg-forest-500 dark:hover:bg-forest-400 text-white dark:text-forest-950 font-bold text-sm sm:text-base shadow-xl shadow-forest-900/20 transition-all hover:-translate-y-0.5 min-h-[52px]">
+                            <i data-lucide="recycle" class="w-5 h-5"></i>
+                            <span data-i18n="hero_cta_primary">Saralashni boshlash</span>
+                        </a>
+                        <a href="#punktlar" class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-white dark:bg-slate-900 hover:bg-forest-50 dark:hover:bg-slate-800 text-forest-900 dark:text-white border border-forest-200 dark:border-slate-700 font-bold text-sm sm:text-base shadow-sm transition-all min-h-[52px]">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-forest-700 dark:text-forest-400"></i>
+                            <span data-i18n="hero_cta_secondary">Yaqin punktlarni topish</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Live Stats Card -->
+                <div class="lg:col-span-5">
+                    <div class="relative rounded-3xl bg-gradient-to-br from-forest-900 via-forest-800 to-forest-700 dark:from-slate-900 dark:via-forest-950 dark:to-slate-900 border border-forest-700/40 dark:border-forest-800/60 p-5 sm:p-8 text-white shadow-2xl overflow-hidden">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold text-forest-100" data-i18n="stats_badge">
+                                Jonli Ekologik Statistika
+                            </span>
+                            <i data-lucide="globe-2" class="w-6 h-6 text-forest-200"></i>
+                        </div>
+
+                        <div class="space-y-3.5">
+                            <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center gap-4">
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-forest-500/30 flex items-center justify-center shrink-0">
+                                    <i data-lucide="refresh-cw" class="w-5 h-5 sm:w-6 sm:h-6 text-forest-200"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xl sm:text-3xl font-display font-extrabold">
+                                        <span class="counter" data-target="14250">0</span>+ kg
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-forest-100" data-i18n="stat_1">Qayta ishlangan plastik va qog'oz</p>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center gap-4">
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-emerald-400/30 flex items-center justify-center shrink-0">
+                                    <i data-lucide="trees" class="w-5 h-5 sm:w-6 sm:h-6 text-emerald-200"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xl sm:text-3xl font-display font-extrabold">
+                                        <span class="counter" data-target="3840">0</span>+
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-forest-100" data-i18n="stat_2">Saqlab qolingan daraxtlar</p>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center gap-4">
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-amber-400/30 flex items-center justify-center shrink-0">
+                                    <i data-lucide="users" class="w-5 h-5 sm:w-6 sm:h-6 text-amber-200"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xl sm:text-3xl font-display font-extrabold">
+                                        <span class="counter" data-target="8920">0</span>+
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-forest-100" data-i18n="stat_3">Faol eko-ko'ngillilar jamoasi</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. INTERACTIVE WASTE SORTING GUIDE ==================== -->
+    <section id="saralash" class="py-16 sm:py-20 bg-white dark:bg-slate-900 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+                <span class="inline-block px-3.5 py-1.5 rounded-full bg-forest-100 dark:bg-forest-900/60 text-forest-800 dark:text-forest-300 text-xs font-bold uppercase tracking-wider mb-3" data-i18n="sort_tag">
+                    Amaliy Qo'llanma
+                </span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-forest-950 dark:text-white mb-3" data-i18n="sort_title">
+                    Chiqindilarni to'g'ri saralash
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-lg" data-i18n="sort_subtitle">
+                    Qaysi chiqindini qayerga tashlashni bilmayapsizmi? Qidiruvdan foydalaning yoki kerakli konteyner turini tanlang.
+                </p>
+            </div>
+
+            <!-- Search Bar & Filter Tabs -->
+            <div class="max-w-3xl mx-auto mb-8 sm:mb-10 space-y-4">
+                <div class="relative">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="waste-search" data-i18n-placeholder="sort_search_ph" placeholder="Qidirish: batareyka, baklajka, karton, shisha..."
+                        class="w-full pl-12 pr-12 py-3.5 sm:py-4 rounded-2xl bg-earth-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:border-forest-500 focus:bg-white dark:focus:bg-slate-800 outline-none text-sm sm:text-base transition-all min-h-[48px]">
+                    <button id="clear-search" class="hidden absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                        <i data-lucide="x-circle" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Filter Pills -->
+                <div id="category-filters" class="flex flex-wrap items-center justify-center gap-2">
+                    <!-- Rendered dynamically for 3 languages -->
+                </div>
+            </div>
+
+            <!-- Interactive Sorting Cards Grid -->
+            <div id="sorting-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                <!-- Cards dynamically rendered via JS -->
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="sorting-empty" class="hidden text-center py-12 bg-earth-50 dark:bg-slate-800/50 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
+                <i data-lucide="search-x" class="w-12 h-12 text-slate-400 mx-auto mb-3"></i>
+                <h3 class="font-display font-bold text-lg text-slate-800 dark:text-white" data-i18n="sort_empty_title">Hech narsa topilmadi</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-i18n="sort_empty_desc">Boshqa kalit so'z bilan izlab ko'ring.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. INTERACTIVE ECO-IMPACT CALCULATOR ==================== -->
+    <section id="kalkulyator" class="py-16 sm:py-20 bg-gradient-to-b from-earth-50 to-forest-50/70 dark:from-slate-950 dark:to-slate-900 border-y border-forest-100 dark:border-slate-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+                <span class="inline-block px-3.5 py-1.5 rounded-full bg-forest-100 dark:bg-forest-900/60 text-forest-800 dark:text-forest-300 text-xs font-bold uppercase tracking-wider mb-3" data-i18n="calc_tag">
+                    Shaxsiy Hissa
+                </span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-forest-950 dark:text-white mb-3" data-i18n="calc_title">
+                    Eko-Hissa Kalkulyatori
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-lg" data-i18n="calc_subtitle">
+                    Bir oyda qancha chiqindini qayta ishlashga topshirishingizni belgilang va tabiatga qanday foyda keltirishingizni ko'ring!
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
+                <!-- Left Sliders Panel -->
+                <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-sm border border-forest-100 dark:border-slate-800 flex flex-col justify-between">
+                    <div class="space-y-6">
+                        <h3 class="font-display font-bold text-lg sm:text-xl text-forest-950 dark:text-white flex items-center gap-2">
+                            <i data-lucide="sliders-horizontal" class="w-5 h-5 text-forest-700 dark:text-forest-400"></i>
+                            <span data-i18n="calc_panel_title">Oylik qayta ishlangan chiqindilar</span>
+                        </h3>
+
+                        <!-- Plastic Bottles -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2.5 gap-2">
+                                <label for="calc-plastic" class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span>
+                                    <span data-i18n="calc_plastic_lbl">Plastik idishlar</span>
+                                </label>
+                                <span id="val-plastic" class="px-3 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold text-xs sm:text-sm shrink-0">20</span>
+                            </div>
+                            <input type="range" id="calc-plastic" min="0" max="200" value="20" class="w-full bg-slate-200 dark:bg-slate-700 cursor-pointer">
+                        </div>
+
+                        <!-- Paper & Cardboard -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2.5 gap-2">
+                                <label for="calc-paper" class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-blue-500 shrink-0"></span>
+                                    <span data-i18n="calc_paper_lbl">Qog'oz va karton</span>
+                                </label>
+                                <span id="val-paper" class="px-3 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-bold text-xs sm:text-sm shrink-0">5 kg</span>
+                            </div>
+                            <input type="range" id="calc-paper" min="0" max="100" value="5" class="w-full bg-slate-200 dark:bg-slate-700 cursor-pointer">
+                        </div>
+
+                        <!-- Glass Bottles -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2.5 gap-2">
+                                <label for="calc-glass" class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
+                                    <span data-i18n="calc_glass_lbl">Shisha idishlar</span>
+                                </label>
+                                <span id="val-glass" class="px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold text-xs sm:text-sm shrink-0">10</span>
+                            </div>
+                            <input type="range" id="calc-glass" min="0" max="100" value="10" class="w-full bg-slate-200 dark:bg-slate-700 cursor-pointer">
+                        </div>
+
+                        <!-- Aluminum Cans -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2.5 gap-2">
+                                <label for="calc-metal" class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-slate-500 shrink-0"></span>
+                                    <span data-i18n="calc_metal_lbl">Alyuminiy bankalar</span>
+                                </label>
+                                <span id="val-metal" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-300 font-bold text-xs sm:text-sm shrink-0">8</span>
+                            </div>
+                            <input type="range" id="calc-metal" min="0" max="100" value="8" class="w-full bg-slate-200 dark:bg-slate-700 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
+                        <button id="claim-calc-coins" class="w-full py-3.5 px-5 rounded-2xl bg-forest-900 hover:bg-forest-800 dark:bg-forest-500 dark:hover:bg-forest-400 text-white dark:text-forest-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all min-h-[48px]">
+                            <i data-lucide="award" class="w-5 h-5 shrink-0"></i>
+                            <span data-i18n="calc_claim_btn">EcoCoinlarni balansga qo'shish</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Real-time Impact Results -->
+                <div class="lg:col-span-6 bg-forest-900 dark:bg-slate-900 border border-transparent dark:border-slate-800 text-white rounded-3xl p-5 sm:p-8 shadow-xl flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute right-0 bottom-0 w-64 h-64 bg-forest-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                            <div>
+                                <span class="text-xs uppercase tracking-wider text-forest-200 font-semibold" data-i18n="calc_rank_lbl">Sizning Eko-Maqomingiz</span>
+                                <h3 id="eco-rank-title" class="font-display font-extrabold text-xl sm:text-2xl text-white mt-0.5">Tabiat Himoyachisi</h3>
+                            </div>
+                            <div class="px-3.5 py-2 rounded-2xl bg-white/10 border border-white/15 text-right">
+                                <span class="block text-[11px] text-forest-200" data-i18n="calc_reward_lbl">Oylik mukofot</span>
+                                <span class="font-display font-extrabold text-base sm:text-lg text-amber-300">+<span id="res-coins">145</span> EcoCoin</span>
+                            </div>
+                        </div>
+
+                        <!-- 4 Impact Metrics -->
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                            <div class="p-3.5 sm:p-4 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-400/20 flex items-center justify-center mb-2.5">
+                                    <i data-lucide="cloud-off" class="w-5 h-5 text-sky-300"></i>
+                                </div>
+                                <div class="font-display font-extrabold text-xl sm:text-3xl"><span id="res-co2">8.4</span> kg</div>
+                                <p class="text-[11px] sm:text-xs text-forest-100 mt-1" data-i18n="calc_res_co2">CO₂ gazlari kamaytirildi</p>
+                            </div>
+
+                            <div class="p-3.5 sm:p-4 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-400/20 flex items-center justify-center mb-2.5">
+                                    <i data-lucide="tree-pine" class="w-5 h-5 text-emerald-300"></i>
+                                </div>
+                                <div class="font-display font-extrabold text-xl sm:text-3xl"><span id="res-trees">0.12</span></div>
+                                <p class="text-[11px] sm:text-xs text-forest-100 mt-1" data-i18n="calc_res_trees">Daraxt saqlab qolindi</p>
+                            </div>
+
+                            <div class="p-3.5 sm:p-4 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-400/20 flex items-center justify-center mb-2.5">
+                                    <i data-lucide="droplets" class="w-5 h-5 text-cyan-300"></i>
+                                </div>
+                                <div class="font-display font-extrabold text-xl sm:text-3xl"><span id="res-water">210</span> L</div>
+                                <p class="text-[11px] sm:text-xs text-forest-100 mt-1" data-i18n="calc_res_water">Toza suv tejaldi</p>
+                            </div>
+
+                            <div class="p-3.5 sm:p-4 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-400/20 flex items-center justify-center mb-2.5">
+                                    <i data-lucide="zap" class="w-5 h-5 text-amber-300"></i>
+                                </div>
+                                <div class="font-display font-extrabold text-xl sm:text-3xl"><span id="res-energy">34</span> kWh</div>
+                                <p class="text-[11px] sm:text-xs text-forest-100 mt-1" data-i18n="calc_res_energy">Elektr energiyasi tejaldi</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 p-3.5 sm:p-4 rounded-2xl bg-forest-950/60 border border-forest-700/50 text-xs sm:text-sm text-forest-100 flex items-center gap-3">
+                        <i data-lucide="info" class="w-5 h-5 text-forest-400 shrink-0"></i>
+                        <p id="calc-yearly-text">Yillik hisobda siz <strong id="res-yearly-co2" class="text-white">100.8 kg</strong> zararli gazlarning oldini olasiz!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. RECYCLING COLLECTION POINTS & PICKUP ==================== -->
+    <section id="punktlar" class="py-16 sm:py-20 bg-white dark:bg-slate-900 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
+                <div>
+                    <span class="inline-block px-3.5 py-1.5 rounded-full bg-forest-100 dark:bg-forest-900/60 text-forest-800 dark:text-forest-300 text-xs font-bold uppercase tracking-wider mb-3" data-i18n="pts_tag">
+                        Qabul Punktlari
+                    </span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-forest-950 dark:text-white" data-i18n="pts_title">
+                        Chiqindi topshirish va Eko-Kuryer
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base mt-2 max-w-2xl" data-i18n="pts_subtitle">
+                        O'zingizga eng yaqin qabul punktini tanlang yoki uyingizdan saralangan chiqindilarni olib ketish uchun eko-kuryer chaqiring.
+                    </p>
+                </div>
+
+                <button id="open-pickup-modal" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-forest-700 hover:bg-forest-800 dark:bg-forest-500 dark:hover:bg-forest-400 text-white dark:text-forest-950 font-bold text-sm shadow-lg transition-all shrink-0 min-h-[48px]">
+                    <i data-lucide="truck" class="w-5 h-5"></i>
+                    <span data-i18n="pts_courier_btn">Uydan olib ketishga buyurtma</span>
+                </button>
+            </div>
+
+            <!-- City / District Filter -->
+            <div class="flex flex-wrap items-center gap-2 mb-8" id="district-filters">
+                <button data-dist="all" class="dist-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-forest-900 text-white min-h-[40px]" data-i18n="dist_all">Barcha hududlar</button>
+                <button data-dist="Chilonzor" class="dist-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-earth-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 min-h-[40px]">Chilonzor</button>
+                <button data-dist="Yunusobod" class="dist-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-earth-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 min-h-[40px]">Yunusobod</button>
+                <button data-dist="Mirzo Ulug'bek" class="dist-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-earth-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 min-h-[40px]">Mirzo Ulug'bek</button>
+                <button data-dist="Samarqand" class="dist-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-earth-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 min-h-[40px]">Samarqand</button>
+                <button data-dist="Buxoro" class="dist-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-earth-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 min-h-[40px]">Buxoro</button>
+            </div>
+
+            <!-- Collection Points Cards -->
+            <div id="points-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                <!-- Rendered via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. ECO-PROJECTS, 7-DAY CHALLENGE & TIPS ==================== -->
+    <section id="loyihalar" class="py-16 sm:py-20 bg-earth-50 dark:bg-slate-950 border-t border-forest-100 dark:border-slate-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="inline-block px-3.5 py-1.5 rounded-full bg-forest-100 dark:bg-forest-900/60 text-forest-800 dark:text-forest-300 text-xs font-bold uppercase tracking-wider mb-3" data-i18n="chal_tag">
+                    Eko-Tashabbuslar
+                </span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-forest-950 dark:text-white mb-3" data-i18n="chal_title">
+                    7 Kunlik Eko-Chellenj va Loyihalar
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-lg" data-i18n="chal_subtitle">
+                    Kundalik yashil odatlarni shakllantiring, har bir bajarilgan vazifa uchun EcoCoin yig'ing va mahalliy tadbirlarda qatnashing.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+                <!-- 7-Day Eco-Challenge Checklist -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-sm border border-forest-100 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                        <div>
+                            <h3 class="font-display font-extrabold text-xl sm:text-2xl text-forest-950 dark:text-white" data-i18n="chal_card_title">7 kunlik Eko-Chellenj</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1" data-i18n="chal_card_sub">Har bir bajarilgan odat uchun +25 EcoCoin mukofot!</p>
+                        </div>
+                        <span id="challenge-badge" class="px-3.5 py-1.5 rounded-full bg-forest-100 dark:bg-forest-900/60 text-forest-900 dark:text-forest-300 font-bold text-xs sm:text-sm">
+                            0 / 7
+                        </span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full h-3 bg-earth-200 dark:bg-slate-800 rounded-full overflow-hidden mb-6">
+                        <div id="challenge-progress-bar" class="h-full bg-gradient-to-r from-forest-700 to-forest-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+
+                    <!-- Checklist Items -->
+                    <div id="challenge-list" class="space-y-3">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Local Eco-Projects & Upcycling Tips -->
+                <div class="lg:col-span-5 space-y-5">
+                    <!-- Project 1 -->
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-forest-100 dark:border-slate-800">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-bold" data-i18n="proj1_badge">Umummilliy loyiha</span>
+                        </div>
+                        <h4 class="font-display font-bold text-lg sm:text-xl text-forest-950 dark:text-white mb-2" data-i18n="proj1_title">"Yashil Makon" ko'chat ekish aksiyasi</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4" data-i18n="proj1_desc">
+                            Har shanba kuni shahar bog'lari va maktab hovlilarida iqlimga mos daraxt ko'chatlarini ekish va parvarishlash tashabbusi.
+                        </p>
+                        <button onclick="joinProject('proj1')" class="text-sm font-bold text-forest-700 dark:text-forest-400 hover:underline inline-flex items-center gap-1.5 py-1">
+                            <span data-i18n="proj1_btn">Ko'ngilli sifatida qo'shilish</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Project 2 -->
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-forest-100 dark:border-slate-800">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-bold" data-i18n="proj2_badge">Sport & Ekologiya</span>
+                        </div>
+                        <h4 class="font-display font-bold text-lg sm:text-xl text-forest-950 dark:text-white mb-2" data-i18n="proj2_title">Plogging Toshkent — Yugur va Tozala</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4" data-i18n="proj2_desc">
+                            Yengil yugurish davomida yo'l-yo'lakay plastik chiqindilarni yig'ish bo'yicha ommaviy eko-marafon.
+                        </p>
+                        <button onclick="joinProject('proj2')" class="text-sm font-bold text-forest-700 dark:text-forest-400 hover:underline inline-flex items-center gap-1.5 py-1">
+                            <span data-i18n="proj2_btn">Tadbirga yozilish</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Upcycling Tip Card -->
+                    <div class="bg-gradient-to-br from-forest-800 to-forest-950 text-white rounded-3xl p-5 sm:p-6 shadow-lg">
+                        <div class="flex items-center gap-2 text-forest-300 text-xs font-bold uppercase tracking-wider mb-2">
+                            <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                            <span data-i18n="tip_badge">Upcycling Maslahati</span>
+                        </div>
+                        <h4 class="font-display font-bold text-base sm:text-lg mb-2" data-i18n="tip_title">Shisha bankalarga ikkinchi hayot bering!</h4>
+                        <p class="text-xs sm:text-sm text-forest-100 leading-relaxed" data-i18n="tip_desc">
+                            Bo'shagan shisha bankalarni tashlab yubormang — ulardan oshxonada ziravorlar saqlash yoki xona gullari uchun zamonaviy tuvak sifatida foydalaning.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 7. FOOTER ==================== -->
+    <footer class="bg-forest-950 text-forest-100 pt-14 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-forest-800/60">
+                <div class="lg:col-span-5">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-forest-700 flex items-center justify-center text-white">
+                            <i data-lucide="leaf" class="w-5 h-5"></i>
+                        </div>
+                        <span class="font-display font-extrabold text-2xl text-white">Eco<span class="text-forest-400">Life</span></span>
+                    </div>
+                    <p class="text-sm text-forest-200/80 leading-relaxed max-w-md mb-5" data-i18n="footer_desc">
+                        EcoLife — O'zbekistonda ekologik madaniyatni rivojlantirish, chiqindilarni saralashni ommalashtirish va qayta ishlash tizimini aholiga qulaylashtirishga qaratilgan platforma.
+                    </p>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <h4 class="font-display font-bold text-white text-base mb-4" data-i18n="footer_links_title">Tezkor havolalar</h4>
+                    <ul class="space-y-2.5 text-sm text-forest-200/80">
+                        <li><a href="#saralash" class="hover:text-white transition-colors" data-i18n="nav_sorting">Saralash qo'llanmasi</a></li>
+                        <li><a href="#kalkulyator" class="hover:text-white transition-colors" data-i18n="nav_calc">Eko-Hissa kalkulyatori</a></li>
+                        <li><a href="#punktlar" class="hover:text-white transition-colors" data-i18n="nav_points">Qabul punktlari</a></li>
+                        <li><a href="#loyihalar" class="hover:text-white transition-colors" data-i18n="nav_projects">7 kunlik Eko-Chellenj</a></li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-4">
+                    <h4 class="font-display font-bold text-white text-base mb-2" data-i18n="footer_news_title">Eko-yangiliklarga obuna bo'ling</h4>
+                    <p class="text-sm text-forest-200/80 mb-4" data-i18n="footer_news_desc">
+                        Haftalik foydali eko-maslahatlar va shanbalik tadbirlari haqida xabardor bo'ling.
+                    </p>
+                    <form id="newsletter-form" class="flex flex-col sm:flex-row gap-2">
+                        <input type="email" id="newsletter-email" required data-i18n-placeholder="footer_email_ph" placeholder="Elektron pochtangiz..."
+                            class="w-full px-4 py-3 rounded-xl bg-forest-900 border border-forest-800 text-white placeholder-forest-400/60 text-sm focus:outline-none focus:border-forest-400 min-h-[44px]">
+                        <button type="submit" class="px-5 py-3 rounded-xl bg-forest-500 hover:bg-forest-400 text-forest-950 font-bold text-sm transition-colors shrink-0 min-h-[44px]" data-i18n="footer_sub_btn">
+                            Obuna
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-forest-300/70 text-center">
+                <p>&copy; 2026 EcoLife Uzbekistan.</p>
+                <p data-i18n="footer_motto">Tabiatni asrash — kelajakni asrashdir 🌱</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL 1: SORTING CATEGORY DETAILS ==================== -->
+    <div id="sorting-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-xl w-full p-5 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button id="close-sorting-modal" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-earth-100 dark:bg-slate-800 hover:bg-earth-200 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div id="sorting-modal-content"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: ECO-COURIER PICKUP REQUEST ==================== -->
+    <div id="pickup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-5 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button id="close-pickup-modal" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-earth-100 dark:bg-slate-800 hover:bg-earth-200 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4 pr-8">
+                <div class="w-11 h-11 rounded-2xl bg-forest-100 dark:bg-forest-900/60 text-forest-800 dark:text-forest-300 flex items-center justify-center shrink-0">
+                    <i data-lucide="truck" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="font-display font-extrabold text-lg sm:text-xl text-forest-950 dark:text-white" data-i18n="pickup_title">Eko-Kuryer chaqirish</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="pickup_sub">Saralangan chiqindilarni uyingizdan olib ketamiz</p>
+                </div>
+            </div>
+
+            <form id="pickup-form" class="space-y-4 mt-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5" data-i18n="pickup_name">Ism va Familiya</label>
+                        <input type="text" id="pickup-fullname" required class="w-full px-3.5 py-3 rounded-xl bg-earth-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white outline-none text-sm min-h-[44px]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5">Email</label>
+                        <input type="email" id="pickup-email" required class="w-full px-3.5 py-3 rounded-xl bg-earth-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white outline-none text-sm min-h-[44px]">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5" data-i18n="pickup_phone">Telefon raqam</label>
+                        <input type="tel" required placeholder="+998 90 123 45 67" class="w-full px-3.5 py-3 rounded-xl bg-earth-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white outline-none text-sm min-h-[44px]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5" data-i18n="pickup_dist">Hudud</label>
+                        <select required class="w-full px-3.5 py-3 rounded-xl bg-earth-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white outline-none text-sm min-h-[44px]">
+                            <option value="Chilonzor">Chilonzor</option>
+                            <option value="Yunusobod">Yunusobod</option>
+                            <option value="Mirzo Ulug'bek">Mirzo Ulug'bek</option>
+                            <option value="Samarqand">Samarqand</option>
+                            <option value="Buxoro">Buxoro</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5" data-i18n="pickup_addr">Manzil</label>
+                    <input type="text" required data-i18n-placeholder="pickup_addr_ph" placeholder="Ko'cha, uy va xonadon raqami" class="w-full px-3.5 py-3 rounded-xl bg-earth-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white outline-none text-sm min-h-[44px]">
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-forest-900 hover:bg-forest-800 dark:bg-forest-500 dark:hover:bg-forest-400 text-white dark:text-forest-950 font-bold text-sm shadow-lg transition-all min-h-[48px]" data-i18n="pickup_submit">
+                    Buyurtmani tasdiqlash (+50 EcoCoin)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOM TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT LOGIC (I18N, AUTH, THEME, APP) ==================== -->
+    <script>
+        // ---------------- 1. MULTILINGUAL DICTIONARY (UZ / RU / EN) ----------------
+        const i18n = {
+            uz: {
+                brand_tagline: "Chiqindisiz kelajak",
+                nav_home: "Asosiy",
+                nav_sorting: "Saralash",
+                nav_calc: "Kalkulyator",
+                nav_points: "Punktlar",
+                nav_projects: "Chellenj",
+                balance_label: "Balans",
+                logout_btn: "Chiqish",
+                auth_title: "EcoLife'ga xush kelibsiz!",
+                auth_subtitle: "Shaxsiy eko-kabinetingizni ochish va EcoCoin yig'ish uchun ma'lumotlaringizni kiriting",
+                auth_fname_label: "Ism *",
+                auth_fname_ph: "Ismingiz",
+                auth_lname_label: "Familiya *",
+                auth_lname_ph: "Familiyangiz",
+                auth_email_label: "Elektron pochta (Email) *",
+                auth_submit_btn: "Kirish va Boshlash",
+                auth_guest_btn: "Mehmon sifatida davom etish",
+                hero_greet_user: "Salom, {name}! Tabiatni asrashga tayyormisiz?",
+                hero_greet_guest: "Salom! O'zbekistonning yashil kelajagi uchun birlashamiz",
+                hero_title: "Tabiatni birga asraylik — chiqindisiz kelajak sari!",
+                hero_desc: "Chiqindilarni to‘g‘ri saralash va qayta ishlash orqali O‘zbekiston tabiati, suvi va havosini asrab qolishimiz mumkin. Har bir kichik qadam katta o‘zgarishlarga sabab bo‘ladi.",
+                hero_cta_primary: "Saralashni boshlash",
+                hero_cta_secondary: "Yaqin punktlarni topish",
+                stats_badge: "Jonli Ekologik Statistika",
+                stat_1: "Qayta ishlangan plastik va qog'oz",
+                stat_2: "Saqlab qolingan daraxtlar",
+                stat_3: "Faol eko-ko'ngillilar jamoasi",
+                sort_tag: "Amaliy Qo'llanma",
+                sort_title: "Chiqindilarni to'g'ri saralash",
+                sort_subtitle: "Qaysi chiqindini qayerga tashlashni bilmayapsizmi? Qidiruvdan foydalaning yoki konteyner turini tanlang.",
+                sort_search_ph: "Qidirish: batareyka, baklajka, karton, shisha...",
+                sort_empty_title: "Hech narsa topilmadi",
+                sort_empty_desc: "Boshqa kalit so'z bilan izlab ko'ring.",
+                decay_label: "Chirish vaqti",
+                details_btn: "Batafsil",
+                accepted_title: "Mumkin (Qabul qilinadi)",
+                rejected_title: "Mumkin emas",
+                prep_rule_title: "Tayyorlash qoidasi",
+                cat_all: "Barchasi",
+                cat_plastik: "Plastik",
+                cat_qogoz: "Qog'oz",
+                cat_shisha: "Shisha",
+                cat_metall: "Metall",
+                cat_organik: "Organik",
+                cat_xavfli: "Xavfli",
+                calc_tag: "Shaxsiy Hissa",
+                calc_title: "Eko-Hissa Kalkulyatori",
+                calc_subtitle: "Bir oyda qancha chiqindini qayta ishlashga topshirishingizni belgilang va tabiatga foydangizni ko'ring!",
+                calc_panel_title: "Oylik qayta ishlangan chiqindilar",
+                calc_plastic_lbl: "Plastik idishlar",
+                calc_paper_lbl: "Qog'oz va karton",
+                calc_glass_lbl: "Shisha idishlar",
+                calc_metal_lbl: "Alyuminiy bankalar",
+                unit_pcs: "dona",
+                calc_claim_btn: "EcoCoinlarni balansga qo'shish",
+                calc_rank_lbl: "Sizning Eko-Maqomingiz",
+                calc_reward_lbl: "Oylik mukofot",
+                calc_res_co2: "CO₂ gazlari kamaytirildi",
+                calc_res_trees: "Daraxt saqlab qolindi",
+                calc_res_water: "Toza suv tejaldi",
+                calc_res_energy: "Elektr energiyasi tejaldi",
+                calc_yearly: "Yillik hisobda siz {co2} zararli gazlarning oldini olasiz!",
+                rank_hero: "Eko-Qahramon 🏆",
+                rank_ambassador: "Yashil Elchi 🌿",
+                rank_defender: "Tabiat Himoyachisi 🌱",
+                rank_starter: "Yashil Boshlovchi ✨",
+                pts_tag: "Qabul Punktlari",
+                pts_title: "Chiqindi topshirish va Eko-Kuryer",
+                pts_subtitle: "Yaqin qabul punktini tanlang yoki uyingizdan saralangan chiqindilarni olib ketish uchun eko-kuryer chaqiring.",
+                pts_courier_btn: "Uydan olib ketishga buyurtma",
+                dist_all: "Barcha hududlar",
+                submit_point_btn: "Topshirish",
+                chal_tag: "Eko-Tashabbuslar",
+                chal_title: "7 Kunlik Eko-Chellenj va Loyihalar",
+                chal_subtitle: "Kundalik yashil odatlarni shakllantiring va har bir bajarilgan vazifa uchun EcoCoin yig'ing.",
+                chal_card_title: "7 kunlik Eko-Chellenj",
+                chal_card_sub: "Har bir bajarilgan odat uchun +25 EcoCoin mukofot!",
+                chal_done_suffix: "bajarildi",
+                proj1_badge: "Umummilliy loyiha",
+                proj1_title: "\"Yashil Makon\" ko'chat ekish aksiyasi",
+                proj1_desc: "Har shanba shahar bog'lari va maktab hovlilarida iqlimga mos daraxt ko'chatlarini ekish tashabbusi.",
+                proj1_btn: "Ko'ngilli sifatida qo'shilish",
+                proj2_badge: "Sport & Ekologiya",
+                proj2_title: "Plogging Toshkent — Yugur va Tozala",
+                proj2_desc: "Yengil yugurish davomida plastik chiqindilarni yig'ish bo'yicha ommaviy eko-marafon.",
+                proj2_btn: "Tadbirga yozilish",
+                tip_badge: "Upcycling Maslahati",
+                tip_title: "Shisha bankalarga ikkinchi hayot bering!",
+                tip_desc: "Bo'shagan shisha bankalardan oshxonada ziravorlar saqlash yoki xona gullari uchun tuvak sifatida foydalaning.",
+                footer_desc: "EcoLife — O'zbekistonda ekologik madaniyatni rivojlantirish va chiqindilarni qayta ishlashni qulaylashtiruvchi platforma.",
+                footer_links_title: "Tezkor havolalar",
+                footer_news_title: "Eko-yangiliklarga obuna bo'ling",
+                footer_news_desc: "Haftalik foydali eko-maslahatlar haqida birinchi bo'lib xabardor bo'ling.",
+                footer_email_ph: "Elektron pochtangiz...",
+                footer_sub_btn: "Obuna",
+                footer_motto: "Tabiatni asrash — kelajakni asrashdir 🌱",
+                pickup_title: "Eko-Kuryer chaqirish",
+                pickup_sub: "Saralangan chiqindilarni uyingizdan olib ketamiz",
+                pickup_name: "Ism va Familiya",
+                pickup_phone: "Telefon raqam",
+                pickup_dist: "Hudud",
+                pickup_addr: "Manzil",
+                pickup_addr_ph: "Ko'cha, uy va xonadon raqami",
+                pickup_submit: "Buyurtmani tasdiqlash (+50 EcoCoin)",
+                toast_welcome: "Xush kelibsiz, {name}! (+50 EcoCoin)",
+                toast_coins_added: "Hisobingizga +{coins} EcoCoin qo'shildi!",
+                toast_pickup_ok: "Buyurtmangiz qabul qilindi! Kuryer tez orada bog'lanadi (+50 EcoCoin)",
+                toast_chal_done: "Ajoyib! Kunlik vazifa bajarildi (+25 EcoCoin)",
+                toast_proj_joined: "Siz tadbirga muvaffaqiyatli yozildingiz! (+30 EcoCoin)",
+                toast_sub_ok: "Obuna bo'lganingiz uchun rahmat! (+15 EcoCoin)"
+            },
+            ru: {
+                brand_tagline: "Будущее без отходов",
+                nav_home: "Главная",
+                nav_sorting: "Сортировка",
+                nav_calc: "Калькулятор",
+                nav_points: "Пункты",
+                nav_projects: "Челлендж",
+                balance_label: "Баланс",
+                logout_btn: "Выйти",
+                auth_title: "Добро пожаловать в EcoLife!",
+                auth_subtitle: "Введите ваши данные, чтобы открыть личный эко-кабинет и копить EcoCoin",
+                auth_fname_label: "Имя *",
+                auth_fname_ph: "Ваше имя",
+                auth_lname_label: "Фамилия *",
+                auth_lname_ph: "Ваша фамилия",
+                auth_email_label: "Электронная почта (Email) *",
+                auth_submit_btn: "Войти и начать",
+                auth_guest_btn: "Продолжить как гость",
+                hero_greet_user: "Привет, {name}! Готовы беречь природу вместе?",
+                hero_greet_guest: "Привет! Объединяемся ради зелёного будущего Узбекистана",
+                hero_title: "Сохраним природу вместе — к будущему без отходов!",
+                hero_desc: "Правильная сортировка и переработка отходов помогают сохранить природу, воду и чистый воздух. Каждый маленький шаг ведёт к большим переменам.",
+                hero_cta_primary: "Начать сортировку",
+                hero_cta_secondary: "Найти пункты приёма",
+                stats_badge: "Живая Эко-Статистика",
+                stat_1: "Переработано пластика и бумаги",
+                stat_2: "Спасённых деревьев",
+                stat_3: "Активных эко-волонтёров",
+                sort_tag: "Практический гид",
+                sort_title: "Правильная сортировка отходов",
+                sort_subtitle: "Не знаете, куда выбросить отходы? Воспользуйтесь поиском или выберите тип контейнера.",
+                sort_search_ph: "Поиск: батарейка, бутылка, картон, стекло...",
+                sort_empty_title: "Ничего не найдено",
+                sort_empty_desc: "Попробуйте поискать по другому ключевому слову.",
+                decay_label: "Срок разложения",
+                details_btn: "Подробнее",
+                accepted_title: "Можно (Принимается)",
+                rejected_title: "Нельзя",
+                prep_rule_title: "Правило подготовки",
+                cat_all: "Все",
+                cat_plastik: "Пластик",
+                cat_qogoz: "Бумага",
+                cat_shisha: "Стекло",
+                cat_metall: "Металл",
+                cat_organik: "Органика",
+                cat_xavfli: "Опасные",
+                calc_tag: "Личный вклад",
+                calc_title: "Калькулятор Эко-Вклада",
+                calc_subtitle: "Укажите, сколько отходов вы сдаёте в месяц, и узнайте свою пользу для планеты!",
+                calc_panel_title: "Переработано за месяц",
+                calc_plastic_lbl: "Пластиковые бутылки",
+                calc_paper_lbl: "Бумага и картон",
+                calc_glass_lbl: "Стеклянные бутылки",
+                calc_metal_lbl: "Алюминиевые банки",
+                unit_pcs: "шт",
+                calc_claim_btn: "Добавить EcoCoin на баланс",
+                calc_rank_lbl: "Ваш Эко-Статус",
+                calc_reward_lbl: "Награда за месяц",
+                calc_res_co2: "Снижено выбросов CO₂",
+                calc_res_trees: "Спасено деревьев",
+                calc_res_water: "Сэкономлено чистой воды",
+                calc_res_energy: "Сэкономлено электроэнергии",
+                calc_yearly: "За год вы предотвратите выброс {co2} вредных газов!",
+                rank_hero: "Эко-Герой 🏆",
+                rank_ambassador: "Зелёный Посол 🌿",
+                rank_defender: "Защитник Природы 🌱",
+                rank_starter: "Зелёный Новичок ✨",
+                pts_tag: "Пункты приёма",
+                pts_title: "Сдача вторсырья и Эко-Курьер",
+                pts_subtitle: "Выберите ближайший пункт приёма или вызовите эко-курьера для вывоза вторсырья из дома.",
+                pts_courier_btn: "Заказать вывоз из дома",
+                dist_all: "Все районы",
+                submit_point_btn: "Сдать",
+                chal_tag: "Эко-Инициативы",
+                chal_title: "7-дневный Эко-Челлендж и Проекты",
+                chal_subtitle: "Формируйте полезные эко-привычки каждый день и получайте бонусы EcoCoin.",
+                chal_card_title: "7-дневный Эко-Челлендж",
+                chal_card_sub: "+25 EcoCoin за каждую выполненную привычку!",
+                chal_done_suffix: "выполнено",
+                proj1_badge: "Национальный проект",
+                proj1_title: "Акция по посадке деревьев «Яшил Макон»",
+                proj1_desc: "Каждую субботу высаживаем саженцы деревьев в городских парках и школьных дворах.",
+                proj1_btn: "Стать волонтёром",
+                proj2_badge: "Спорт и Экология",
+                proj2_title: "Пло́ггинг Ташкент — Беги и Очищай",
+                proj2_desc: "Массовый эко-забег со сбором пластикового мусора вдоль маршрута.",
+                proj2_btn: "Записаться на забег",
+                tip_badge: "Совет по апсайклингу",
+                tip_title: "Дайте стеклянным банкам вторую жизнь!",
+                tip_desc: "Используйте пустые стеклянные банки для хранения специй, круп или как стильные кашпо для цветов.",
+                footer_desc: "EcoLife — цифровая платформа для развития экологической культуры и переработки отходов в Узбекистане.",
+                footer_links_title: "Быстрые ссылки",
+                footer_news_title: "Подпишитесь на эко-новости",
+                footer_news_desc: "Узнавайте первыми о полезных эко-советах и субботниках.",
+                footer_email_ph: "Ваш Email...",
+                footer_sub_btn: "Подписаться",
+                footer_motto: "Беречь природу — значит беречь будущее 🌱",
+                pickup_title: "Вызов Эко-Курьера",
+                pickup_sub: "Заберём отсортированное вторсырьё прямо из дома",
+                pickup_name: "Имя и Фамилия",
+                pickup_phone: "Номер телефона",
+                pickup_dist: "Район",
+                pickup_addr: "Адрес",
+                pickup_addr_ph: "Улица, дом и квартира",
+                pickup_submit: "Подтвердить заказ (+50 EcoCoin)",
+                toast_welcome: "Добро пожаловать, {name}! (+50 EcoCoin)",
+                toast_coins_added: "На ваш счёт зачислено +{coins} EcoCoin!",
+                toast_pickup_ok: "Заказ принят! Курьер скоро свяжется с вами (+50 EcoCoin)",
+                toast_chal_done: "Отлично! Привычка дня выполнена (+25 EcoCoin)",
+                toast_proj_joined: "Вы успешно записались на мероприятие! (+30 EcoCoin)",
+                toast_sub_ok: "Спасибо за подписку! (+15 EcoCoin)"
+            },
+            en: {
+                brand_tagline: "Zero-waste future",
+                nav_home: "Home",
+                nav_sorting: "Sorting",
+                nav_calc: "Calculator",
+                nav_points: "Drop-off",
+                nav_projects: "Challenge",
+                balance_label: "Balance",
+                logout_btn: "Sign Out",
+                auth_title: "Welcome to EcoLife!",
+                auth_subtitle: "Enter your details to access your personal eco-profile and earn EcoCoins",
+                auth_fname_label: "First Name *",
+                auth_fname_ph: "First name",
+                auth_lname_label: "Last Name *",
+                auth_lname_ph: "Last name",
+                auth_email_label: "Email Address *",
+                auth_submit_btn: "Sign In & Start",
+                auth_guest_btn: "Continue as Guest",
+                hero_greet_user: "Hello, {name}! Ready to protect nature together?",
+                hero_greet_guest: "Hello! Uniting for a greener future in Uzbekistan",
+                hero_title: "Protect nature together — toward a zero-waste future!",
+                hero_desc: "Through proper waste sorting and recycling, we can preserve Uzbekistan's nature, water, and clean air. Every small step creates big change.",
+                hero_cta_primary: "Start Sorting",
+                hero_cta_secondary: "Find Drop-off Points",
+                stats_badge: "Live Ecological Impact",
+                stat_1: "Plastic & paper recycled",
+                stat_2: "Trees saved from cutting",
+                stat_3: "Active eco-volunteers",
+                sort_tag: "Practical Guide",
+                sort_title: "Smart Waste Sorting Guide",
+                sort_subtitle: "Not sure which bin to use? Search for an item or filter by container category.",
+                sort_search_ph: "Search: battery, bottle, cardboard, glass...",
+                sort_empty_title: "Nothing found",
+                sort_empty_desc: "Try searching with another keyword.",
+                decay_label: "Decomposition",
+                details_btn: "Details",
+                accepted_title: "Accepted",
+                rejected_title: "Not Accepted",
+                prep_rule_title: "Preparation Rule",
+                cat_all: "All",
+                cat_plastik: "Plastic",
+                cat_qogoz: "Paper",
+                cat_shisha: "Glass",
+                cat_metall: "Metal",
+                cat_organik: "Organic",
+                cat_xavfli: "Hazardous",
+                calc_tag: "Personal Impact",
+                calc_title: "Eco-Impact Calculator",
+                calc_subtitle: "Set how much waste you recycle monthly and see your positive impact on the planet!",
+                calc_panel_title: "Monthly Recycled Materials",
+                calc_plastic_lbl: "Plastic bottles",
+                calc_paper_lbl: "Paper & cardboard",
+                calc_glass_lbl: "Glass bottles",
+                calc_metal_lbl: "Aluminum cans",
+                unit_pcs: "pcs",
+                calc_claim_btn: "Claim EcoCoins to Balance",
+                calc_rank_lbl: "Your Eco-Rank",
+                calc_reward_lbl: "Monthly Reward",
+                calc_res_co2: "CO₂ emissions prevented",
+                calc_res_trees: "Trees preserved",
+                calc_res_water: "Clean water saved",
+                calc_res_energy: "Electricity saved",
+                calc_yearly: "Annually, you prevent {co2} of greenhouse gases!",
+                rank_hero: "Eco-Hero 🏆",
+                rank_ambassador: "Green Ambassador 🌿",
+                rank_defender: "Nature Defender 🌱",
+                rank_starter: "Green Starter ✨",
+                pts_tag: "Collection Points",
+                pts_title: "Recycling Centers & Eco-Courier",
+                pts_subtitle: "Choose the nearest drop-off center or schedule an eco-courier pickup from your home.",
+                pts_courier_btn: "Request Home Pickup",
+                dist_all: "All Districts",
+                submit_point_btn: "Drop off",
+                chal_tag: "Eco-Initiatives",
+                chal_title: "7-Day Eco-Challenge & Projects",
+                chal_subtitle: "Build daily green habits, earn EcoCoins for each task, and join local eco-events.",
+                chal_card_title: "7-Day Eco-Challenge",
+                chal_card_sub: "+25 EcoCoins reward for every completed habit!",
+                chal_done_suffix: "completed",
+                proj1_badge: "National Initiative",
+                proj1_title: "\"Yashil Makon\" Tree Planting Drive",
+                proj1_desc: "Every Saturday we plant climate-resilient trees across city parks and schoolyards.",
+                proj1_btn: "Join as Volunteer",
+                proj2_badge: "Sport & Ecology",
+                proj2_title: "Plogging Tashkent — Run & Clean",
+                proj2_desc: "Community eco-jogging event collecting plastic litter along city trails.",
+                proj2_btn: "Register for Event",
+                tip_badge: "Upcycling Tip",
+                tip_title: "Give glass jars a second life!",
+                tip_desc: "Reuse empty glass jars to store kitchen spices, grains, or turn them into stylish indoor planters.",
+                footer_desc: "EcoLife — a digital platform promoting environmental awareness and accessible recycling across Uzbekistan.",
+                footer_links_title: "Quick Links",
+                footer_news_title: "Subscribe to Eco-News",
+                footer_news_desc: "Get weekly sustainable living tips and local cleanup invites.",
+                footer_email_ph: "Your email address...",
+                footer_sub_btn: "Subscribe",
+                footer_motto: "Protecting nature means protecting the future 🌱",
+                pickup_title: "Request Eco-Courier",
+                pickup_sub: "We pick up sorted recyclables right from your door",
+                pickup_name: "Full Name",
+                pickup_phone: "Phone Number",
+                pickup_dist: "District",
+                pickup_addr: "Address",
+                pickup_addr_ph: "Street, building & apartment",
+                pickup_submit: "Confirm Pickup (+50 EcoCoin)",
+                toast_welcome: "Welcome, {name}! (+50 EcoCoin)",
+                toast_coins_added: "+{coins} EcoCoins added to your balance!",
+                toast_pickup_ok: "Pickup scheduled! Our courier will contact you soon (+50 EcoCoin)",
+                toast_chal_done: "Awesome! Daily habit completed (+25 EcoCoin)",
+                toast_proj_joined: "Successfully registered for the event! (+30 EcoCoin)",
+                toast_sub_ok: "Thank you for subscribing! (+15 EcoCoin)"
+            }
+        };
+
+        // ---------------- 2. MULTILINGUAL DATA ----------------
+        const sortingData = [
+            {
+                id: 'plastik',
+                badgeBg: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+                borderAccent: 'border-amber-200 dark:border-amber-900/60 hover:border-amber-400',
+                iconBg: 'bg-amber-500 text-white',
+                icon: 'milk',
+                keywords: 'baklajka plastik idish shampun бутылка пластик bottle plastic',
+                uz: {
+                    title: 'Plastik (PET / HDPE)',
+                    binColor: 'Sariq konteyner',
+                    decayTime: '400 – 500 yil',
+                    summary: 'Suv va ichimlik idishlari, yuvish vositalari flakonlari hamda toza paketlar.',
+                    accepted: ['PET (01) ichimlik baklajkalari', 'HDPE (02) shampun va gel idishlari', 'Plastik qopqoqlar va toza paketlar'],
+                    rejected: ['Yog‘li bir martalik idishlar', 'Tish cho‘tkalari va o‘yinchoqlar', 'Folgali chips qadoqlari'],
+                    tip: 'Idishni chayib, havosini chiqarib siqing — shunda 4 barobar kam joy egallaydi!'
+                },
+                ru: {
+                    title: 'Пластик (PET / HDPE)',
+                    binColor: 'Жёлтый контейнер',
+                    decayTime: '400 – 500 лет',
+                    summary: 'Бутылки от воды и напитков, флаконы от шампуней и чистые пакеты.',
+                    accepted: ['ПЭТ (01) бутылки от воды и напитков', 'ПНД (02) флаконы от бытовой химии', 'Пластиковые крышки и чистые пакеты'],
+                    rejected: ['Жирная одноразовая посуда', 'Зубные щётки и игрушки', 'Фольгированные упаковки от чипсов'],
+                    tip: 'Сполосните бутылку и сомните её — она займёт в 4 раза меньше места!'
+                },
+                en: {
+                    title: 'Plastic (PET / HDPE)',
+                    binColor: 'Yellow Bin',
+                    decayTime: '400 – 500 yrs',
+                    summary: 'Water & beverage bottles, detergent containers, and clean polyethylene bags.',
+                    accepted: ['PET (01) water and soda bottles', 'HDPE (02) shampoo & detergent bottles', 'Bottle caps and clean plastic bags'],
+                    rejected: ['Greasy disposable tableware', 'Toothbrushes and plastic toys', 'Foil-lined snack wrappers'],
+                    tip: 'Rinse and crush plastic bottles flat to save up to 4x storage space!'
+                }
+            },
+            {
+                id: 'qogoz',
+                badgeBg: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
+                borderAccent: 'border-blue-200 dark:border-blue-900/60 hover:border-blue-400',
+                iconBg: 'bg-blue-600 text-white',
+                icon: 'file-text',
+                keywords: 'qogoz karton daftar kitob бумага картон paper cardboard',
+                uz: {
+                    title: "Qog'oz va Karton",
+                    binColor: "Ko'k konteyner",
+                    decayTime: '2 – 5 oy',
+                    summary: 'Ofis qog‘ozlari, karton qutilar, daftar-kitoblar va gazetalar.',
+                    accepted: ['Gofrokarton qutilar (yoyilgan holda)', 'Ofis qog‘ozi, daftar va kitoblar', 'Kraft qog‘oz paketlar'],
+                    rejected: ['Yog‘ tekkan pitsa qutilari', 'Bir martalik qog‘oz stakanlar', 'Kassa cheklari (termokog‘oz)'],
+                    tip: 'Karton qutilarni buklab tekislang va skotchdan tozalang.'
+                },
+                ru: {
+                    title: 'Бумага и Картон',
+                    binColor: 'Синий контейнер',
+                    decayTime: '2 – 5 мес.',
+                    summary: 'Офисная бумага, картонные коробки, тетради, книги и газеты.',
+                    accepted: ['Коробки из гофрокартона (сложенные)', 'Белая офисная бумага, книги и журналы', 'Крафтовые бумажные пакеты'],
+                    rejected: ['Жирные коробки от пиццы', 'Одноразовые бумажные стаканчики', 'Кассовые чеки (термобумага)'],
+                    tip: 'Сложите картонные коробки плоско и удалите скотч.'
+                },
+                en: {
+                    title: 'Paper & Cardboard',
+                    binColor: 'Blue Bin',
+                    decayTime: '2 – 5 mos',
+                    summary: 'Office paper, cardboard boxes, notebooks, books, and newspapers.',
+                    accepted: ['Flattened corrugated cardboard boxes', 'Office paper, books, and magazines', 'Kraft paper bags'],
+                    rejected: ['Greasy pizza boxes and napkins', 'Coated disposable coffee cups', 'Thermal store receipts'],
+                    tip: 'Flatten cardboard boxes and remove tape or metal staples before recycling.'
+                }
+            },
+            {
+                id: 'shisha',
+                badgeBg: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
+                borderAccent: 'border-emerald-200 dark:border-emerald-900/60 hover:border-emerald-400',
+                iconBg: 'bg-emerald-600 text-white',
+                icon: 'wine',
+                keywords: 'shisha banka butilka стекло банка glass bottle',
+                uz: {
+                    title: 'Shisha idishlar',
+                    binColor: 'Yashil konteyner',
+                    decayTime: '1 000+ yil',
+                    summary: 'Har qanday rangdagi shisha butilkalar va konserva bankalari.',
+                    accepted: ['Shaffof va rangli shisha butilkalar', 'Murabbo va konserva bankalari', 'Shisha flakonlar'],
+                    rejected: ['Deraza oynalari va ko‘zgular', 'Chini va keramika idishlar', 'Lampochkalar'],
+                    tip: 'Shishani sindirmasdan topshiring va metall qopqoqlarini ajrating.'
+                },
+                ru: {
+                    title: 'Стеклянная тара',
+                    binColor: 'Зелёный контейнер',
+                    decayTime: '1 000+ лет',
+                    summary: 'Стеклянные бутылки и банки любого цвета (перерабатываются бесконечно).',
+                    accepted: ['Прозрачные и цветные бутылки', 'Банки от варенья и солений', 'Стеклянные флаконы'],
+                    rejected: ['Оконные стёкла и зеркала', 'Фарфоровая и керамическая посуда', 'Лампочки'],
+                    tip: 'Старайтесь сдавать стекло целым и снимайте металлические крышки.'
+                },
+                en: {
+                    title: 'Glass Containers',
+                    binColor: 'Green Bin',
+                    decayTime: '1,000+ yrs',
+                    summary: 'Clear and colored glass bottles and food jars (100% endlessly recyclable).',
+                    accepted: ['Clear, green, and brown glass bottles', 'Jam and pickle glass jars', 'Glass cosmetic bottles'],
+                    rejected: ['Window panes and mirrors', 'Ceramics and porcelain dishes', 'Light bulbs'],
+                    tip: 'Keep glass bottles unbroken if possible and separate metal lids.'
+                }
+            },
+            {
+                id: 'metall',
+                badgeBg: 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-300',
+                borderAccent: 'border-slate-300 dark:border-slate-700 hover:border-slate-500',
+                iconBg: 'bg-slate-700 text-white',
+                icon: 'cylinder',
+                keywords: 'metall alyuminiy banka konserva металл алюминий metal aluminum',
+                uz: {
+                    title: 'Metall va Alyuminiy',
+                    binColor: 'Kulrang konteyner',
+                    decayTime: '80 – 200 yil',
+                    summary: 'Alyuminiy ichimlik bankalari, konserva qutilari va metall qopqoqlar.',
+                    accepted: ['Alyuminiy ichimlik bankalari', 'Toza tunuka konserva bankalari', 'Metall qopqoqlar va folga'],
+                    rejected: ['Aerozol ballonchalari', 'Batareykalar va akkumulyatorlar', 'Simobli termometrlar'],
+                    tip: 'Konserva bankalarini chayib, qopqog‘ini ichkariga buklab qo‘ying.'
+                },
+                ru: {
+                    title: 'Металл и Алюминий',
+                    binColor: 'Серый контейнер',
+                    decayTime: '80 – 200 лет',
+                    summary: 'Алюминиевые банки от напитков, консервные банки и металлические крышки.',
+                    accepted: ['Алюминиевые банки от напитков', 'Чистые жестяные консервные банки', 'Металлические крышки и фольга'],
+                    rejected: ['Аэрозольные баллончики', 'Батарейки и аккумуляторы', 'Ртутные термометры'],
+                    tip: 'Ополосните консервную банку и загните крышку внутрь.'
+                },
+                en: {
+                    title: 'Metal & Aluminum',
+                    binColor: 'Grey Bin',
+                    decayTime: '80 – 200 yrs',
+                    summary: 'Aluminum beverage cans, tin food cans, and clean metal lids.',
+                    accepted: ['Aluminum drink cans', 'Clean tin food cans', 'Metal jar lids and clean foil'],
+                    rejected: ['Pressurized aerosol cans', 'Batteries and accumulators', 'Mercury thermometers'],
+                    tip: 'Rinse food cans and tuck sharp lids safely inside.'
+                }
+            },
+            {
+                id: 'organik',
+                badgeBg: 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300',
+                borderAccent: 'border-orange-200 dark:border-orange-900/60 hover:border-orange-400',
+                iconBg: 'bg-orange-600 text-white',
+                icon: 'apple',
+                keywords: 'organik pochoq meva kompost органика кожура organic compost',
+                uz: {
+                    title: 'Organik chiqindilar',
+                    binColor: 'Jigarrang konteyner',
+                    decayTime: '2 – 6 hafta',
+                    summary: 'Meva-sabzavot po‘choqlari va o‘simlik qoldiqlari — kompost uchun xomashyo.',
+                    accepted: ['Meva va sabzavot po‘choqlari', 'Choy shamasi va qahva quyqasi', 'Tuxum po‘chog‘i va xazon'],
+                    rejected: ['Plastik paketlar', 'Go‘sht va suyak qoldiqlari', 'Kimyoviy to‘ldirgichlar'],
+                    tip: 'Organik chiqindilardan uy bog‘i uchun a’lo sifatli kompost o‘g‘it tayyorlash mumkin.'
+                },
+                ru: {
+                    title: 'Органические отходы',
+                    binColor: 'Коричневый контейнер',
+                    decayTime: '2 – 6 нед.',
+                    summary: 'Очистки овощей и фруктов, растительные остатки для природного компоста.',
+                    accepted: ['Очистки фруктов и овощей', 'Чайная заварка и кофейная гуща', 'Яичная скорлупа и сухие листья'],
+                    rejected: ['Пластиковые пакеты', 'Мясные и рыбные отходы', 'Наполнители для животных'],
+                    tip: 'Из органики можно получить отличное натуральное удобрение — компост.'
+                },
+                en: {
+                    title: 'Organic Waste',
+                    binColor: 'Brown Bin',
+                    decayTime: '2 – 6 wks',
+                    summary: 'Fruit and vegetable scraps and plant matter for nutrient-rich compost.',
+                    accepted: ['Fruit and vegetable peels', 'Tea leaves and coffee grounds', 'Eggshells and dry leaves'],
+                    rejected: ['Plastic bags', 'Meat, dairy, and bones', 'Pet litter'],
+                    tip: 'Composting organic scraps creates rich natural fertilizer for home plants.'
+                }
+            },
+            {
+                id: 'xavfli',
+                badgeBg: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300',
+                borderAccent: 'border-rose-200 dark:border-rose-900/60 hover:border-rose-400',
+                iconBg: 'bg-rose-600 text-white',
+                icon: 'battery-warning',
+                keywords: 'batareyka lampochka elektronika батарейка лампочка battery hazardous',
+                uz: {
+                    title: 'Xavfli chiqindilar',
+                    binColor: 'Maxsus qizil quti',
+                    decayTime: 'Zaharli!',
+                    summary: 'Batareykalar, eski elektronika va simobli lampalar — oddiy axlatga tashlamang!',
+                    accepted: ['Barmoq batareykalar va akkumulyatorlar', 'Eski telefon va quvvatlagichlar', 'Energiya tejovchi lampalar'],
+                    rejected: ['Oddiy axlat bilan aralashtirish', 'Sindirish yoki olovga tashlash'],
+                    tip: '1 ta batareyka 20 m² tuproqni og‘ir metallar bilan zaharlaydi!'
+                },
+                ru: {
+                    title: 'Опасные отходы',
+                    binColor: 'Спец. красный бокс',
+                    decayTime: 'Токсично!',
+                    summary: 'Батарейки, старая электроника и лампы — нельзя выбрасывать в обычный мусор!',
+                    accepted: ['Пальчиковые батарейки и аккумуляторы', 'Старые телефоны и зарядки', 'Энергосберегающие лампы'],
+                    rejected: ['Смешивание с бытовым мусором', 'Разбивание или сжигание'],
+                    tip: 'Одна батарейка загрязняет тяжёлыми металлами 20 м² почвы!'
+                },
+                en: {
+                    title: 'Hazardous Waste',
+                    binColor: 'Special Red Box',
+                    decayTime: 'Toxic!',
+                    summary: 'Batteries, e-waste, and fluorescent bulbs — never put in regular trash!',
+                    accepted: ['Household batteries & accumulators', 'Old phones, cables, and chargers', 'Energy-saving bulbs'],
+                    rejected: ['Mixing with regular household trash', 'Crushing or burning'],
+                    tip: 'Just 1 AA battery can contaminate 20 m² of soil with heavy metals!'
+                }
+            }
+        ];
+
+        const collectionPointsData = [
+            {
+                name: 'EcoBox Chilonzor-9',
+                district: 'Chilonzor',
+                address: { uz: 'Chilonzor 9-kvartal, Bunyodkor shoh ko‘chasi, 42', ru: 'Чиланзар 9-квартал, пр. Бунёдкор, 42', en: 'Chilonzor 9, Bunyodkor Ave, 42' },
+                hours: '08:00 – 21:00',
+                rate: "1 500 UZS / kg"
+            },
+            {
+                name: 'Yashil Nuqta Yunusobod',
+                district: 'Yunusobod',
+                address: { uz: 'Yunusobod 4-mavze, Amir Temur ko‘chasi, 108', ru: 'Юнусабад 4-квартал, ул. Амира Темура, 108', en: 'Yunusobod 4, Amir Temur St, 108' },
+                hours: '09:00 – 20:00',
+                rate: "1 800 UZS / kg"
+            },
+            {
+                name: 'EcoHub Mirzo Ulug‘bek',
+                district: "Mirzo Ulug'bek",
+                address: { uz: 'Buyuk Ipak Yo‘li ko‘chasi, 154-uy oldi', ru: 'ул. Буюк Ипак Йули, возле дома 154', en: 'Buyuk Ipak Yuli St, 154' },
+                hours: '08:30 – 20:30',
+                rate: "1 600 UZS / kg"
+            },
+            {
+                name: 'Registon Eko-Punkt',
+                district: 'Samarqand',
+                address: { uz: 'Samarqand sh., Universitet xiyoboni, 17', ru: 'г. Самарканд, Университетский бульвар, 17', en: 'Samarkand, University Blvd, 17' },
+                hours: '09:00 – 19:00',
+                rate: "1 400 UZS / kg"
+            },
+            {
+                name: 'Buxoro Eco-Service',
+                district: 'Buxoro',
+                address: { uz: 'Buxoro sh., Bahouddin Naqshband ko‘chasi, 89', ru: 'г. Бухара, ул. Бахоуддина Накшбанди, 89', en: 'Bukhara, B. Naqshband St, 89' },
+                hours: '09:00 – 19:00',
+                rate: "1 450 UZS / kg"
+            },
+            {
+                name: 'Chilonzor Makulatura',
+                district: 'Chilonzor',
+                address: { uz: 'Lutfiy ko‘chasi, 21-mavze', ru: 'ул. Лутфий, 21-квартал', en: 'Lutfiy St, Block 21' },
+                hours: '08:00 – 18:00',
+                rate: "1 700 UZS / kg"
+            }
+        ];
+
+        const challengeHabitsData = [
+            {
+                day: { uz: '1-kun', ru: 'День 1', en: 'Day 1' },
+                title: { uz: 'Do‘konga o‘zingiz bilan mato sumka olib boring', ru: 'Возьмите в магазин многоразовую эко-сумку', en: 'Bring a reusable tote bag when shopping' },
+                desc: { uz: 'Bir martalik paketlardan voz keching.', ru: 'Откажитесь от одноразовых пластиковых пакетов.', en: 'Say no to single-use plastic bags.' }
+            },
+            {
+                day: { uz: '2-kun', ru: 'День 2', en: 'Day 2' },
+                title: { uz: 'Plastik idishlarni alohida yig‘ib, siqib qo‘ying', ru: 'Соберите и сомните пластиковые бутылки отдельно', en: 'Separate and crush plastic bottles flat' },
+                desc: { uz: 'Qayta ishlashga tayyorlashni odat qiling.', ru: 'Привыкайте подготавливать пластик к сдаче.', en: 'Prepare plastics efficiently for recycling.' }
+            },
+            {
+                day: { uz: '3-kun', ru: 'День 3', en: 'Day 3' },
+                title: { uz: 'Tish yuvayotganda suv jo‘mragini yopib qo‘ying', ru: 'Закрывайте кран во время чистки зубов', en: 'Turn off the tap while brushing your teeth' },
+                desc: { uz: 'Har safar 6 litrgacha toza suvni tejaysiz.', ru: 'Вы экономите до 6 литров чистой воды за раз.', en: 'Save up to 6 liters of clean water each time.' }
+            },
+            {
+                day: { uz: '4-kun', ru: 'День 4', en: 'Day 4' },
+                title: { uz: 'Ko‘p martalik suv idishi (termos) dan foydalaning', ru: 'Используйте многоразовую бутылку для воды', en: 'Use a reusable water bottle or thermos' },
+                desc: { uz: 'Ko‘chada plastik butilka sotib olmang.', ru: 'Не покупайте воду в одноразовом пластике.', en: 'Avoid buying disposable bottled water.' }
+            },
+            {
+                day: { uz: '5-kun', ru: 'День 5', en: 'Day 5' },
+                title: { uz: 'Eski batareykalarni alohida qutiga jamlang', ru: 'Соберите старые батарейки в отдельную коробку', en: 'Collect used batteries in a separate box' },
+                desc: { uz: 'Ularni maxsus qabul punktiga topshiring.', ru: 'Сдайте их в специальный пункт приёма.', en: 'Drop them off at a hazardous waste point.' }
+            },
+            {
+                day: { uz: '6-kun', ru: 'День 6', en: 'Day 6' },
+                title: { uz: 'Xonadan chiqayotganda chiroqni o‘chiring', ru: 'Выключайте свет, выходя из комнаты', en: 'Turn off lights when leaving a room' },
+                desc: { uz: 'Elektr energiyasini behuda sarflamang.', ru: 'Берегите электроэнергию каждый день.', en: 'Conserve electricity throughout the day.' }
+            },
+            {
+                day: { uz: '7-kun', ru: 'День 7', en: 'Day 7' },
+                title: { uz: 'Do‘stingizga EcoLife haqida ulashing', ru: 'Поделитесь EcoLife с друзьями', en: 'Share EcoLife with a friend' },
+                desc: { uz: 'Ekologik madaniyatni birga tarqatamiz!', ru: 'Развиваем эко-культуру вместе!', en: 'Spread eco-awareness together!' }
+            }
+        ];
+
+        // ---------------- 3. APP STATE ----------------
+        let currentLang = localStorage.getItem('ecolife_lang') || 'uz';
+        let currentTheme = localStorage.getItem('ecolife_theme') || 'light';
+        let userProfile = JSON.parse(localStorage.getItem('ecolife_user') || 'null');
+        let ecoCoins = parseInt(localStorage.getItem('ecolife_coins') || '120', 10);
+        let completedChallenges = JSON.parse(localStorage.getItem('ecolife_challenges') || '[0, 2]');
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let activeDistrict = 'all';
+        let lastCalculatedCoins = 145;
+
+        // ---------------- 4. THEME (LIGHT / DARK) ----------------
+        function applyTheme() {
+            const html = document.documentElement;
+            if (currentTheme === 'dark') {
+                html.classList.add('dark');
+            } else {
+                html.classList.remove('dark');
+            }
+            localStorage.setItem('ecolife_theme', currentTheme);
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            applyTheme();
+        }
+
+        // ---------------- 5. LANGUAGE (UZ / RU / EN) ----------------
+        function t(key) {
+            return (i18n[currentLang] && i18n[currentLang][key]) || i18n.uz[key] || key;
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('ecolife_lang', lang);
+            document.documentElement.lang = lang;
+
+            // Update active language buttons
+            document.querySelectorAll('.lang-btn, .lang-btn-auth').forEach(btn => {
+                const isMatch = btn.getAttribute('data-lang') === lang;
+                if (isMatch) {
+                    btn.classList.add('bg-forest-900', 'text-white', 'dark:bg-forest-500', 'dark:text-forest-950', 'shadow-sm');
+                    btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+                } else {
+                    btn.classList.remove('bg-forest-900', 'text-white', 'dark:bg-forest-500', 'dark:text-forest-950', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'dark:text-slate-300');
+                }
+            });
+
+            // Translate static elements
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = t(key);
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                el.placeholder = t(key);
+            });
+
+            updateUserUI();
+            renderCategoryPills();
+            renderSortingCards();
+            updateCalculator();
+            renderCollectionPoints();
+            renderChallenges();
+            lucide.createIcons();
+        }
+
+        // ---------------- 6. AUTH / USER PROFILE ----------------
+        const authModal = document.getElementById('auth-modal');
+
+        function openAuthModal(isEditing = false) {
+            const closeBtn = document.getElementById('close-auth-btn');
+            if (isEditing && userProfile) {
+                closeBtn.classList.remove('hidden');
+                document.getElementById('auth-fname').value = userProfile.firstName || '';
+                document.getElementById('auth-lname').value = userProfile.lastName || '';
+                document.getElementById('auth-email').value = userProfile.email || '';
+            } else if (!userProfile) {
+                closeBtn.classList.add('hidden');
+            }
+            authModal.classList.remove('hidden');
+            authModal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeAuthModal() {
+            authModal.classList.add('hidden');
+            authModal.classList.remove('flex');
+        }
+
+        function continueAsGuest() {
+            if (!userProfile) {
+                userProfile = { firstName: 'Mehmon', lastName: '', email: 'guest@ecolife.uz', isGuest: true };
+                localStorage.setItem('ecolife_user', JSON.stringify(userProfile));
+            }
+            updateUserUI();
+            closeAuthModal();
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('ecolife_user');
+            userProfile = null;
+            document.getElementById('mobile-menu').classList.add('hidden');
+            updateUserUI();
+            openAuthModal(false);
+        }
+
+        document.getElementById('auth-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const firstName = document.getElementById('auth-fname').value.trim();
+            const lastName = document.getElementById('auth-lname').value.trim();
+            const email = document.getElementById('auth-email').value.trim();
+
+            const isNewUser = !userProfile || userProfile.isGuest;
+            userProfile = { firstName, lastName, email, isGuest: false };
+            localStorage.setItem('ecolife_user', JSON.stringify(userProfile));
+
+            updateUserUI();
+            closeAuthModal();
+
+            if (isNewUser) {
+                showToast(t('toast_welcome').replace('{name}', firstName), 50);
+            } else {
+                showToast(`${firstName} ${lastName} — OK!`);
+            }
+        });
+
+        function updateUserUI() {
+            const heroGreeting = document.getElementById('hero-greeting');
+            if (userProfile && !userProfile.isGuest) {
+                const fullName = `${userProfile.firstName} ${userProfile.lastName}`.trim();
+                const initials = `${userProfile.firstName[0] || ''}${userProfile.lastName[0] || ''}`.toUpperCase() || 'EL';
+
+                document.getElementById('nav-user-initials').textContent = initials;
+                document.getElementById('nav-user-name').textContent = fullName;
+                document.getElementById('nav-user-email').textContent = userProfile.email;
+
+                document.getElementById('mob-user-initials').textContent = initials;
+                document.getElementById('mob-user-name').textContent = fullName;
+                document.getElementById('mob-user-email').textContent = userProfile.email;
+
+                heroGreeting.textContent = t('hero_greet_user').replace('{name}', userProfile.firstName);
+
+                // Prefill pickup form
+                document.getElementById('pickup-fullname').value = fullName;
+                document.getElementById('pickup-email').value = userProfile.email;
+            } else {
+                document.getElementById('nav-user-initials').textContent = 'EL';
+                document.getElementById('nav-user-name').textContent = currentLang === 'ru' ? 'Гость' : (currentLang === 'en' ? 'Guest' : 'Mehmon');
+                document.getElementById('nav-user-email').textContent = t('auth_submit_btn');
+
+                document.getElementById('mob-user-initials').textContent = 'EL';
+                document.getElementById('mob-user-name').textContent = currentLang === 'ru' ? 'Гость' : (currentLang === 'en' ? 'Guest' : 'Mehmon');
+                document.getElementById('mob-user-email').textContent = t('auth_submit_btn');
+
+                heroGreeting.textContent = t('hero_greet_guest');
+            }
+        }
+
+        // ---------------- 7. COINS & TOAST ----------------
+        function updateCoinsUI() {
+            document.getElementById('nav-eco-coins').textContent = ecoCoins;
+            document.getElementById('mobile-eco-coins').textContent = ecoCoins;
+            localStorage.setItem('ecolife_coins', ecoCoins.toString());
+        }
+
+        function showToast(message, bonusCoins = 0) {
+            if (bonusCoins > 0) {
+                ecoCoins += bonusCoins;
+                updateCoinsUI();
+            }
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto flex items-center gap-3 bg-forest-900 dark:bg-slate-800 text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-forest-700 dark:border-slate-700 text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `
+                <div class="w-7 h-7 rounded-full bg-forest-500/30 flex items-center justify-center shrink-0">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-forest-300"></i>
+                </div>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3600);
+        }
+
+        // ---------------- 8. MOBILE MENU ----------------
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // ---------------- 9. HERO COUNTERS ----------------
+        document.querySelectorAll('.counter').forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            const step = target / (1600 / 16);
+            let current = 0;
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                    counter.textContent = target.toLocaleString('en-US');
+                    clearInterval(timer);
+                } else {
+                    counter.textContent = Math.floor(current).toLocaleString('en-US');
+                }
+            }, 16);
+        });
+
+        // ---------------- 10. SORTING GUIDE RENDER ----------------
+        function renderCategoryPills() {
+            const cats = [
+                { id: 'all', label: t('cat_all') },
+                { id: 'plastik', label: t('cat_plastik') },
+                { id: 'qogoz', label: t('cat_qogoz') },
+                { id: 'shisha', label: t('cat_shisha') },
+                { id: 'metall', label: t('cat_metall') },
+                { id: 'organik', label: t('cat_organik') },
+                { id: 'xavfli', label: t('cat_xavfli') }
+            ];
+
+            document.getElementById('category-filters').innerHTML = cats.map(c => {
+                const isActive = activeCategory === c.id;
+                return `<button onclick="selectCategory('${c.id}')" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all min-h-[38px] ${
+                    isActive
+                        ? 'bg-forest-900 dark:bg-forest-500 text-white dark:text-forest-950 shadow-sm'
+                        : 'bg-earth-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-forest-100 dark:hover:bg-slate-700'
+                }">${c.label}</button>`;
+            }).join('');
+        }
+
+        function selectCategory(id) {
+            activeCategory = id;
+            renderCategoryPills();
+            renderSortingCards();
+        }
+
+        function renderSortingCards() {
+            const grid = document.getElementById('sorting-grid');
+            const empty = document.getElementById('sorting-empty');
+            const q = searchQuery.toLowerCase().trim();
+
+            const filtered = sortingData.filter(item => {
+                const localized = item[currentLang];
+                const matchesCat = activeCategory === 'all' || item.id === activeCategory;
+                const matchesSearch = !q ||
+                    localized.title.toLowerCase().includes(q) ||
+                    item.keywords.toLowerCase().includes(q) ||
+                    localized.summary.toLowerCase().includes(q) ||
+                    localized.accepted.some(a => a.toLowerCase().includes(q));
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.innerHTML = filtered.map(cat => {
+                const info = cat[currentLang];
+                return `
+                <div onclick="openSortingModal('${cat.id}')" class="cursor-pointer group bg-white dark:bg-slate-800/70 rounded-3xl p-5 sm:p-6 border-2 ${cat.borderAccent} shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${cat.iconBg} flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                                <i data-lucide="${cat.icon}" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${cat.badgeBg}">
+                                ${info.binColor}
+                            </span>
+                        </div>
+
+                        <h3 class="font-display font-extrabold text-lg sm:text-xl text-forest-950 dark:text-white mb-2">${info.title}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">${info.summary}</p>
+
+                        <div class="space-y-1.5 mb-4">
+                            <div class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-start gap-1.5">
+                                <i data-lucide="check" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>${info.accepted[0]}</span>
+                            </div>
+                            <div class="text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-start gap-1.5">
+                                <i data-lucide="x" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>${info.rejected[0]}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3.5 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between text-xs">
+                        <span class="text-slate-500 dark:text-slate-400">${t('decay_label')}: <strong class="text-slate-800 dark:text-slate-200">${info.decayTime}</strong></span>
+                        <span class="font-bold text-forest-700 dark:text-forest-400 inline-flex items-center gap-1">
+                            ${t('details_btn')} <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                </div>`;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        const wasteSearchInput = document.getElementById('waste-search');
+        const clearSearchBtn = document.getElementById('clear-search');
+        wasteSearchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !searchQuery);
+            renderSortingCards();
+        });
+        clearSearchBtn.addEventListener('click', () => {
+            wasteSearchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            renderSortingCards();
+        });
+
+        const sortingModal = document.getElementById('sorting-modal');
+        function openSortingModal(id) {
+            const cat = sortingData.find(c => c.id === id);
+            if (!cat) return;
+            const info = cat[currentLang];
+
+            document.getElementById('sorting-modal-content').innerHTML = `
+                <div class="flex items-center gap-3.5 mb-5 pr-8">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl ${cat.iconBg} flex items-center justify-center shrink-0">
+                        <i data-lucide="${cat.icon}" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                    </div>
+                    <div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${cat.badgeBg}">${info.binColor}</span>
+                        <h3 class="font-display font-extrabold text-xl sm:text-2xl text-forest-950 dark:text-white mt-1">${info.title}</h3>
+                    </div>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-5">${info.summary}</p>
+
+                <div class="grid sm:grid-cols-2 gap-3.5 mb-5">
+                    <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900">
+                        <h4 class="font-bold text-xs sm:text-sm text-emerald-900 dark:text-emerald-300 flex items-center gap-2 mb-2.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> ${t('accepted_title')}
+                        </h4>
+                        <ul class="space-y-2 text-xs text-emerald-950 dark:text-emerald-100">
+                            ${info.accepted.map(a => `<li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span><span>${a}</span></li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900">
+                        <h4 class="font-bold text-xs sm:text-sm text-rose-900 dark:text-rose-300 flex items-center gap-2 mb-2.5">
+                            <i data-lucide="x-circle" class="w-4 h-4 text-rose-600"></i> ${t('rejected_title')}
+                        </h4>
+                        <ul class="space-y-2 text-xs text-rose-950 dark:text-rose-100">
+                            ${info.rejected.map(r => `<li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-rose-600 shrink-0"></span><span>${r}</span></li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-forest-50 dark:bg-slate-800 border border-forest-200 dark:border-slate-700 flex items-start gap-3">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-forest-700 dark:text-forest-400 shrink-0 mt-0.5"></i>
+                    <div>
+                        <span class="block text-xs font-bold text-forest-900 dark:text-forest-300 uppercase">${t('prep_rule_title')}</span>
+                        <p class="text-xs sm:text-sm text-forest-800 dark:text-slate-200 mt-0.5">${info.tip}</p>
+                    </div>
+                </div>
+            `;
+            sortingModal.classList.remove('hidden');
+            sortingModal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        document.getElementById('close-sorting-modal').addEventListener('click', () => {
+            sortingModal.classList.add('hidden');
+            sortingModal.classList.remove('flex');
+        });
+        sortingModal.addEventListener('click', (e) => {
+            if (e.target === sortingModal) {
+                sortingModal.classList.add('hidden');
+                sortingModal.classList.remove('flex');
+            }
+        });
+
+        // ---------------- 11. CALCULATOR ----------------
+        const sPlastic = document.getElementById('calc-plastic');
+        const sPaper = document.getElementById('calc-paper');
+        const sGlass = document.getElementById('calc-glass');
+        const sMetal = document.getElementById('calc-metal');
+
+        function updateCalculator() {
+            const p = +sPlastic.value;
+            const k = +sPaper.value;
+            const g = +sGlass.value;
+            const m = +sMetal.value;
+            const pcs = t('unit_pcs');
+
+            document.getElementById('val-plastic').textContent = `${p} ${pcs}`;
+            document.getElementById('val-paper').textContent = `${k} kg`;
+            document.getElementById('val-glass').textContent = `${g} ${pcs}`;
+            document.getElementById('val-metal').textContent = `${m} ${pcs}`;
+
+            const co2 = (p * 0.08 + k * 0.9 + g * 0.15 + m * 0.12).toFixed(1);
+            const trees = (k * 0.017 + p * 0.001).toFixed(2);
+            const water = Math.round(p * 3.5 + k * 22 + g * 1.5 + m * 2);
+            const energy = Math.round(p * 0.4 + k * 4.1 + g * 0.3 + m * 0.35);
+            const coins = Math.round(p * 2 + k * 15 + g * 2 + m * 3);
+            lastCalculatedCoins = coins;
+
+            document.getElementById('res-co2').textContent = co2;
+            document.getElementById('res-trees').textContent = trees;
+            document.getElementById('res-water').textContent = water.toLocaleString('en-US');
+            document.getElementById('res-energy').textContent = energy;
+            document.getElementById('res-coins').textContent = coins;
+
+            const yearlyStr = `${(co2 * 12).toFixed(1)} kg`;
+            document.getElementById('calc-yearly-text').innerHTML = t('calc_yearly').replace('{co2}', `<strong class="text-white">${yearlyStr}</strong>`);
+
+            const rankEl = document.getElementById('eco-rank-title');
+            if (coins >= 600) rankEl.textContent = t('rank_hero');
+            else if (coins >= 250) rankEl.textContent = t('rank_ambassador');
+            else if (coins >= 80) rankEl.textContent = t('rank_defender');
+            else rankEl.textContent = t('rank_starter');
+        }
+
+        [sPlastic, sPaper, sGlass, sMetal].forEach(el => el.addEventListener('input', updateCalculator));
+
+        document.getElementById('claim-calc-coins').addEventListener('click', () => {
+            if (lastCalculatedCoins <= 0) return;
+            showToast(t('toast_coins_added').replace('{coins}', lastCalculatedCoins), lastCalculatedCoins);
+        });
+
+        // ---------------- 12. COLLECTION POINTS & PICKUP ----------------
+        function renderCollectionPoints() {
+            const grid = document.getElementById('points-grid');
+            const list = activeDistrict === 'all'
+                ? collectionPointsData
+                : collectionPointsData.filter(p => p.district === activeDistrict);
+
+            grid.innerHTML = list.map(pt => `
+                <div class="bg-earth-50 dark:bg-slate-800/70 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-700/80 hover:border-forest-400 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-forest-100 dark:bg-forest-900/70 text-forest-900 dark:text-forest-300 text-xs font-bold">${pt.district}</span>
+                            <span class="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-900">${pt.rate}</span>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-forest-950 dark:text-white mb-2">${pt.name}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 flex items-start gap-2 mb-2">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-forest-700 dark:text-forest-400 shrink-0 mt-0.5"></i>
+                            <span>${pt.address[currentLang]}</span>
+                        </p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2 mb-4">
+                            <i data-lucide="clock" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                            <span>${pt.hours}</span>
+                        </p>
+                    </div>
+
+                    <div class="pt-3.5 border-t border-slate-200/70 dark:border-slate-700 flex items-center justify-end">
+                        <button onclick="openPickupModal()" class="text-xs font-bold text-forest-800 dark:text-forest-400 hover:underline py-1 px-2">
+                            ${t('submit_point_btn')} →
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        document.querySelectorAll('.dist-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.dist-btn').forEach(b => {
+                    b.classList.remove('bg-forest-900', 'text-white');
+                    b.classList.add('bg-earth-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+                });
+                btn.classList.remove('bg-earth-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+                btn.classList.add('bg-forest-900', 'text-white');
+                activeDistrict = btn.getAttribute('data-dist');
+                renderCollectionPoints();
+            });
+        });
+
+        const pickupModal = document.getElementById('pickup-modal');
+        function openPickupModal() {
+            pickupModal.classList.remove('hidden');
+            pickupModal.classList.add('flex');
+        }
+        document.getElementById('open-pickup-modal').addEventListener('click', openPickupModal);
+        document.getElementById('close-pickup-modal').addEventListener('click', () => {
+            pickupModal.classList.add('hidden');
+            pickupModal.classList.remove('flex');
+        });
+        pickupModal.addEventListener('click', (e) => {
+            if (e.target === pickupModal) {
+                pickupModal.classList.add('hidden');
+                pickupModal.classList.remove('flex');
+            }
+        });
+
+        document.getElementById('pickup-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            pickupModal.classList.add('hidden');
+            pickupModal.classList.remove('flex');
+            showToast(t('toast_pickup_ok'), 50);
+        });
+
+        // ---------------- 13. 7-DAY CHALLENGE & PROJECTS ----------------
+        function renderChallenges() {
+            const listEl = document.getElementById('challenge-list');
+            listEl.innerHTML = challengeHabitsData.map((item, idx) => {
+                const isDone = completedChallenges.includes(idx);
+                return `
+                    <div onclick="toggleChallenge(${idx})" class="cursor-pointer p-3.5 sm:p-4 rounded-2xl border transition-all flex items-center gap-3.5 ${
+                        isDone
+                            ? 'bg-forest-50/90 dark:bg-forest-950/50 border-forest-300 dark:border-forest-800'
+                            : 'bg-earth-50/70 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-forest-400'
+                    }">
+                        <div class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                            isDone ? 'bg-forest-700 dark:bg-forest-500 text-white dark:text-forest-950' : 'bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600'
+                        }">
+                            ${isDone ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                                    isDone ? 'bg-forest-200 dark:bg-forest-900 text-forest-900 dark:text-forest-200' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                                }">${item.day[currentLang]}</span>
+                                <h4 class="font-bold text-xs sm:text-base ${isDone ? 'line-through text-slate-500 dark:text-slate-500' : 'text-slate-800 dark:text-white'}">${item.title[currentLang]}</h4>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${item.desc[currentLang]}</p>
+                        </div>
+                        <span class="text-xs font-bold shrink-0 ${isDone ? 'text-forest-700 dark:text-forest-400' : 'text-slate-400'}">+25</span>
+                    </div>
+                `;
+            }).join('');
+
+            const count = completedChallenges.length;
+            const percent = Math.round((count / challengeHabitsData.length) * 100);
+            document.getElementById('challenge-badge').textContent = `${count} / 7 ${t('chal_done_suffix')}`;
+            document.getElementById('challenge-progress-bar').style.width = `${percent}%`;
+            localStorage.setItem('ecolife_challenges', JSON.stringify(completedChallenges));
+            lucide.createIcons();
+        }
+
+        function toggleChallenge(idx) {
+            if (completedChallenges.includes(idx)) {
+                completedChallenges = completedChallenges.filter(i => i !== idx);
+                ecoCoins = Math.max(0, ecoCoins - 25);
+                updateCoinsUI();
+            } else {
+                completedChallenges.push(idx);
+                showToast(t('toast_chal_done'), 25);
+            }
+            renderChallenges();
+        }
+
+        function joinProject() {
+            showToast(t('toast_proj_joined'), 30);
+        }
+
+        document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            e.target.reset();
+            showToast(t('toast_sub_ok'), 15);
+        });
+
+        // ---------------- 14. INITIALIZATION ----------------
+        applyTheme();
+        updateCoinsUI();
+        setLanguage(currentLang);
+
+        // Show Auth Modal on first visit if user has not entered details yet
+        if (!userProfile) {
+            openAuthModal(false);
+        }
+    </script>
+</body>
+</html>
